@@ -4,7 +4,6 @@ package com.kafka;
 import com.kafka.util.CustomProducerRecord;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.messaging.Message;
 import org.springframework.stereotype.Service;
 
 import com.kafka.dto.ProductEvent;
@@ -37,16 +36,16 @@ public class KafkaProducerServicee {
     // Product Created Event
     public void publishProductCreated(ProductEvent event) {
 
-        CustomProducerRecord custom = new CustomProducerRecord("product-created-topic",0,null,"1234",event,null);
+
+        CustomProducerRecord custom = new CustomProducerRecord("product-created-topic", 0, null, "1234", event, null);
 //        kafkaTemplate.send("product-created-topic", event);
 
         ProducerRecord<String, Object> record =
                 custom.toProducerRecord();
-                kafkaTemplate.send(record);
+        kafkaTemplate.send(record);
 
 //        System.out.println("Product Created Event Published");
     }
-
     // Product Deleted Event
     public void publishProductDeleted(ProductEvent event) {
 

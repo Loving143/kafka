@@ -19,15 +19,18 @@ public class KafkaConsumerService {
     @KafkaListener(topics = "user-created-topic", groupId = "group-1")
     public void consumeUser(UserEvent event) {
         log.info("USER EVENT RECEIVED : {}", event);
+
     }
 
     @KafkaListener(topics = "product-created-topic", groupId = "group-1")
     public void consumeProductCreated(ProductEvent event) {
+
         log.info("PRODUCT CREATED EVENT : {}", event);
     }
 
     @KafkaListener(topics = "product-deleted-topic", groupId = "group-1")
     public void consumeProductDeleted(ProductEvent event) {
+
         log.info("PRODUCT DELETED EVENT : {}", event);
     }
 }

@@ -19,38 +19,72 @@ public class KafkaProducerServicee {
     }
 
     public void sendMessage(String topic, String message) {
-
-        kafkaTemplate.send(topic, message);
-
+    	kafkaTemplate.send(topic, message);
         System.out.println("Sent: " + message);
     }
 
     // User Created Event
     public void publishUserCreated(UserEvent event) {
-
-        kafkaTemplate.send("user-created-topic", event);
-
+    	kafkaTemplate.send("user-created-topic", event);
         System.out.println("User Created Event Published");
     }
 
     // Product Created Event
     public void publishProductCreated(ProductEvent event) {
+    	 try {
 
+    	        CustomProducerRecord custom =
+    	                new CustomProducerRecord(
+    	                        "product-created-topic",
+    	                        0,
+    	                        null,
+    	                        "1234",
+    	                        event,
+    	                        null
+    	                );
 
-        CustomProducerRecord custom = new CustomProducerRecord("product-created-topic", 0, null, "1234", event, null);
-//        kafkaTemplate.send("product-created-topic", event);
+    	        ProducerRecord<String, Object> record =
+    	                custom.toProducerRecord();
 
-        ProducerRecord<String, Object> record =
-                custom.toProducerRecord();
-        kafkaTemplate.send(record);
+    	        kafkaTemplate.send(record)
+    	                .whenComplete((result, ex) -> {
 
-//        System.out.println("Product Created Event Published");
+    	                    if (ex != null) {
+
+    	                        System.out.println(
+    	                                "FAILED TO SEND EVENT"
+    	                        );
+
+    	                        ex.printStackTrace();
+
+    	                    } else {
+
+    	                        System.out.println(
+    	                                "EVENT SENT SUCCESSFULLY"
+    	                        );
+
+    	                        System.out.println(
+    	                                "Partition : "
+    	                                        + result.getRecordMetadata()
+    	                                        .partition()
+    	                        );
+
+    	                        System.out.println(
+    	                                "Offset : "
+    	                                        + result.getRecordMetadata()
+    	                                        .offset()
+    	                        );
+    	                    }
+    	                });
+
+    	    } catch (Exception e) {
+
+    	        e.printStackTrace();
+    	    }
     }
-    // Product Deleted Event
     public void publishProductDeleted(ProductEvent event) {
 
         kafkaTemplate.send("product-deleted-topic", event);
-
         System.out.println("Product Deleted Event Published");
     }
 }
